@@ -81,7 +81,7 @@ main() {
 	trap 'rm -rf "${tmp_dir}"' EXIT
 
 	echo "==> Tải ${ASSET_NAME} (${VERSION}) từ ${REPO}..."
-	curl -fsSL "$(download_url_for "${ASSET_NAME}")" -o "${tmp_dir}/${ASSET_NAME}"
+	curl -fL --progress-bar "$(download_url_for "${ASSET_NAME}")" -o "${tmp_dir}/${ASSET_NAME}"
 	curl -fsSL "$(download_url_for "env.example")" -o "${tmp_dir}/env.example"
 	curl -fsSL "$(download_url_for "checksums.txt")" -o "${tmp_dir}/checksums.txt"
 

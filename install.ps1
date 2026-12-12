@@ -4,9 +4,13 @@ try {
 } catch {}
 
 function Download-File {
-    param([string]$Uri, [string]$OutFile)
+    param([string]$Uri, [string]$OutFile, [switch]$ShowProgress)
     if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
-        & curl.exe -fsSL --retry 2 $Uri -o $OutFile
+        if ($ShowProgress) {
+            & curl.exe -fL --progress-bar --retry 2 $Uri -o $OutFile
+        } else {
+            & curl.exe -fsSL --retry 2 $Uri -o $OutFile
+        }
         if ($LASTEXITCODE -ne 0) {
             throw "Tải thất bại ($LASTEXITCODE): $Uri"
         }
@@ -36,7 +40,7 @@ New-Item -ItemType Directory -Path $TmpDir | Out-Null
 
 try {
     Write-Host "==> Tải $AssetName ($Version) từ $Repo..."
-    Download-File "$BaseUrl/$AssetName" (Join-Path $TmpDir $AssetName)
+    Download-File "$BaseUrl/$AssetName" (Join-Path $TmpDir $AssetName) -ShowProgress
     Download-File "$BaseUrl/env.example" (Join-Path $TmpDir "env.example")
     Download-File "$BaseUrl/checksums.txt" (Join-Path $TmpDir "checksums.txt")
 

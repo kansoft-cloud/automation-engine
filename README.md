@@ -50,7 +50,8 @@ ae-node status   # xem trạng thái service
   - macOS / Linux: `cp ./automation-engine/env.example ./automation-engine/.env`
   - Windows (PowerShell): `Copy-Item .\automation-engine\env.example .\automation-engine\.env`
   - Windows (CMD): `copy .\automation-engine\env.example .\automation-engine\.env`
-- Để gỡ service, symlink và `PATH`: chạy `ae-node uninstall`.
+- Để gỡ service, symlink và `PATH`: chạy `ae-node uninstall` (dữ liệu `data/` vẫn được giữ lại).
+- Để link/PATH lại sau khi gỡ: chạy `./automation-engine/ae-node install` (hoặc `.\automation-engine\ae-node.exe install` trên Windows).
 - Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` rồi khởi động lại node (`ae-node restart`).
 
 ## Cập nhật phiên bản mới
