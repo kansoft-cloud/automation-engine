@@ -108,15 +108,40 @@ main() {
 	if [[ -d "/usr/local/bin" && -w "/usr/local/bin" ]]; then
 		ln -sf "${INSTALL_DIR}/ae-node" "/usr/local/bin/ae-node"
 		linked=1
+	elif command -v sudo >/dev/null 2>&1 && [[ -r /dev/tty ]]; then
+		echo "==> Tạo symlink /usr/local/bin/ae-node (cần quyền sudo)..."
+		if sudo -p "Nhập mật khẩu để tạo /usr/local/bin/ae-node: " ln -sf "${INSTALL_DIR}/ae-node" "/usr/local/bin/ae-node" </dev/tty; then
+			linked=1
+		fi
+	fi
+
+	if [[ "${linked}" -eq 0 ]]; then
+		local profile=""
+		if [[ -f "$HOME/.zshrc" || "${SHELL:-}" == *"zsh"* ]]; then
+			profile="$HOME/.zshrc"
+		elif [[ -f "$HOME/.bashrc" ]]; then
+			profile="$HOME/.bashrc"
+		elif [[ -f "$HOME/.profile" ]]; then
+			profile="$HOME/.profile"
+		fi
+		if [[ -n "${profile}" ]] && ! grep -qF "export PATH=\"${INSTALL_DIR}:\$PATH\"" "${profile}" 2>/dev/null; then
+			{
+				echo ""
+				echo "# ae-node"
+				echo "export PATH=\"${INSTALL_DIR}:\$PATH\""
+			} >> "${profile}"
+			echo "==> Đã thêm ${INSTALL_DIR} vào ${profile}"
+		fi
 	fi
 
 	echo ""
 	echo "Cài đặt hoàn tất tại: ${INSTALL_DIR}"
 	if [[ "${linked}" -eq 1 ]]; then
-		echo "Chạy ngay bằng lệnh: ae-node"
+		echo "Chạy trực tiếp: ae-node"
+		echo "Chạy service:   ae-node start | stop | restart | status | uninstall"
 	else
-		echo "Chạy ngay bằng lệnh: ${INSTALL_DIR}/ae-node"
-		echo "Hoặc thêm vào PATH:  export PATH=\"${INSTALL_DIR}:\$PATH\""
+		echo "Chạy trực tiếp: ${INSTALL_DIR}/ae-node (hoặc mở terminal mới rồi gõ: ae-node)"
+		echo "Chạy service:   ${INSTALL_DIR}/ae-node start"
 	fi
 	echo "Truy cập giao diện tại: http://ae.local:8080"
 }

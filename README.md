@@ -11,12 +11,13 @@ curl -fsSL https://raw.githubusercontent.com/kansoft-cloud/automation-engine/mai
 ```
 
 - Thư mục cài đặt mặc định: `./automation-engine` (ngay tại thư mục đang đứng chạy lệnh)
-- Chạy node:
+- Bộ cài tự tạo symlink `/usr/local/bin/ae-node` (hoặc thêm vào `PATH`) để gọi trực tiếp `ae-node` từ bất kỳ đâu:
 
 ```bash
-./automation-engine/ae-node
-# hoặc nếu đã symlink vào /usr/local/bin:
-ae-node
+ae-node          # chạy trực tiếp trên terminal
+ae-node start    # chạy ngầm dạng service (tự chạy lại khi mở máy)
+ae-node stop     # dừng service
+ae-node status   # xem trạng thái service
 ```
 
 ### Windows (PowerShell)
@@ -31,13 +32,14 @@ irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/insta
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex"
 ```
 
-- Thư mục cài đặt mặc định: `.\automation-engine` (ngay tại thư mục đang đứng mở PowerShell)
-- Chạy node:
+- Thư mục cài đặt mặc định: `.\automation-engine` (ngay tại thư mục đang đứng mở PowerShell/CMD)
+- Bộ cài tự thêm vào User `PATH`. Mở cửa sổ PowerShell/CMD mới và chạy:
 
 ```powershell
-.\automation-engine\ae-node.exe
-# hoặc mở cửa sổ PowerShell/Terminal mới và chạy:
-ae-node.exe
+ae-node          # chạy trực tiếp trên terminal
+ae-node start    # chạy ngầm dạng service (tự chạy lại khi mở máy)
+ae-node stop     # dừng service
+ae-node status   # xem trạng thái service
 ```
 
 ## Truy cập & Cấu hình
@@ -48,7 +50,8 @@ ae-node.exe
   - macOS / Linux: `cp ./automation-engine/env.example ./automation-engine/.env`
   - Windows (PowerShell): `Copy-Item .\automation-engine\env.example .\automation-engine\.env`
   - Windows (CMD): `copy .\automation-engine\env.example .\automation-engine\.env`
-- Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` rồi khởi động lại node.
+- Để gỡ service, symlink và `PATH`: chạy `ae-node uninstall`.
+- Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` rồi khởi động lại node (`ae-node restart`).
 
 ## Cập nhật phiên bản mới
 
