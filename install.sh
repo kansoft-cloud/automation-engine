@@ -96,10 +96,10 @@ main() {
 		xattr -d com.apple.quarantine "${INSTALL_DIR}/ae-node" >/dev/null 2>&1 || true
 	fi
 
-	cp "${tmp_dir}/env.example" "${INSTALL_DIR}/.env.example"
+	cp "${tmp_dir}/env.example" "${INSTALL_DIR}/env.example"
 	if [[ ! -f "${INSTALL_DIR}/.env" ]]; then
-		cp "${INSTALL_DIR}/.env.example" "${INSTALL_DIR}/.env"
-		echo "==> Đã tạo ${INSTALL_DIR}/.env từ .env.example"
+		cp "${INSTALL_DIR}/env.example" "${INSTALL_DIR}/.env"
+		echo "==> Đã tạo ${INSTALL_DIR}/.env từ env.example"
 	else
 		echo "==> Giữ nguyên ${INSTALL_DIR}/.env hiện có"
 	fi

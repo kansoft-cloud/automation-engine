@@ -60,12 +60,12 @@ try {
 
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     Copy-Item -Force (Join-Path $TmpDir $AssetName) (Join-Path $InstallDir "ae-node.exe")
-    Copy-Item -Force (Join-Path $TmpDir "env.example") (Join-Path $InstallDir ".env.example")
+    Copy-Item -Force (Join-Path $TmpDir "env.example") (Join-Path $InstallDir "env.example")
 
     $EnvPath = Join-Path $InstallDir ".env"
     if (-not (Test-Path $EnvPath)) {
-        Copy-Item (Join-Path $InstallDir ".env.example") $EnvPath
-        Write-Host "==> Đã tạo $EnvPath từ .env.example"
+        Copy-Item (Join-Path $InstallDir "env.example") $EnvPath
+        Write-Host "==> Đã tạo $EnvPath từ env.example"
     } else {
         Write-Host "==> Giữ nguyên $EnvPath hiện có"
     }

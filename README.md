@@ -44,7 +44,11 @@ ae-node.exe
 
 - Sau khi khởi chạy, mở trình duyệt tại: **http://ae.local:8080** (hoặc `http://<IP-máy>:8080`).
 - File cấu hình `.env` và dữ liệu `data/` nằm ngay trong thư mục `automation-engine/` vừa cài.
-- Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` theo mẫu `.env.example` rồi khởi động lại node.
+- Bộ cài giữ nguyên file mẫu `env.example` (và tự tạo `.env` nếu chưa có). Nếu muốn tự tạo lại `.env` từ file mẫu:
+  - macOS / Linux: `cp ./automation-engine/env.example ./automation-engine/.env`
+  - Windows (PowerShell): `Copy-Item .\automation-engine\env.example .\automation-engine\.env`
+  - Windows (CMD): `copy .\automation-engine\env.example .\automation-engine\.env`
+- Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` rồi khởi động lại node.
 
 ## Cập nhật phiên bản mới
 
