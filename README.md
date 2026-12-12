@@ -33,37 +33,37 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 Chạy nền dạng service (tự chạy lại khi mở máy):
 
 ```bash
-ae-node start
+aenode start
 ```
 
 Hoặc chạy trực tiếp trên terminal:
 
 ```bash
-ae-node
+aenode
 ```
 
 **4. Truy cập:** **http://ae.local:8080** (`http://ae.local` nếu `PORT=80`).
 
 ---
 
-## Chi tiết lệnh CLI (`ae-node`)
+## Chi tiết lệnh CLI (`aenode`)
 
 | Lệnh | Mô tả |
 | :--- | :--- |
-| `ae-node` | Chạy trực tiếp trên terminal (foreground) |
-| `ae-node start` | Khởi chạy dạng service nền và tự động chạy khi khởi động máy |
-| `ae-node stop` | Dừng service và tắt tự khởi động |
-| `ae-node restart` | Khởi động lại service (dùng sau khi sửa `.env`) |
-| `ae-node status` | Kiểm tra trạng thái service hiện tại |
-| `ae-node install` | Tạo lại symlink `/usr/local/bin/ae-node` (macOS/Linux) hoặc User `PATH` (Windows) |
-| `ae-node uninstall` | Dừng service, gỡ symlink/`PATH` và xóa cấu hình service (giữ nguyên `data/`) |
-| `ae-node --help` | Hiển thị danh sách lệnh |
+| `aenode` | Chạy trực tiếp trên terminal (foreground) |
+| `aenode start` | Khởi chạy dạng service nền và tự động chạy khi khởi động máy |
+| `aenode stop` | Dừng service và tắt tự khởi động |
+| `aenode restart` | Khởi động lại service (dùng sau khi sửa `.env`) |
+| `aenode status` | Kiểm tra trạng thái service hiện tại |
+| `aenode install` | Tạo lại symlink `/usr/local/bin/aenode` (macOS/Linux) hoặc User `PATH` (Windows) |
+| `aenode uninstall` | Dừng service, gỡ symlink/`PATH` và xóa cấu hình service (giữ nguyên `data/`) |
+| `aenode --help` | Hiển thị danh sách lệnh |
 
-> Nếu đã chạy `ae-node uninstall`, chạy lại `./automation-engine/ae-node install` (macOS/Linux) hoặc `.\automation-engine\ae-node.exe install` (Windows) để khôi phục lệnh `ae-node`.
+> Nếu đã chạy `aenode uninstall`, chạy lại `./automation-engine/aenode install` (macOS/Linux) hoặc `.\automation-engine\aenode.exe install` (Windows) để khôi phục lệnh `aenode`.
 
 ## Giải thích biến cấu hình (`.env`)
 
-File `.env` và thư mục dữ liệu `data/` nằm ngay trong thư mục `automation-engine/`. Sau khi sửa `.env`, chạy `ae-node restart` để áp dụng.
+File `.env` và thư mục dữ liệu `data/` nằm ngay trong thư mục `automation-engine/`. Sau khi sửa `.env`, chạy `aenode restart` để áp dụng.
 
 | Biến | Mặc định | Ý nghĩa |
 | :--- | :--- | :--- |
@@ -72,7 +72,7 @@ File `.env` và thư mục dữ liệu `data/` nằm ngay trong thư mục `auto
 | `JWT_SECRET` | *(chuỗi mẫu)* | Khóa ký JWT xác thực phiên đăng nhập; nên đổi thành chuỗi ngẫu nhiên bảo mật |
 | `ADMIN_DEFAULT_PASSWORD` | `admin123` | Mật khẩu tài khoản admin khởi tạo lần đầu khi chưa có DB |
 | `LOG_RETENTION_DAYS` | `30` | Số ngày lưu giữ file log trước khi tự dọn |
-| `NODE_NAME` | *(theo hostname)* | Tên hiển thị của Node trong LAN và giao diện |
+| `NODE_NAME` | `Automation Engine` | Tên hiển thị của Node trong LAN và giao diện (để trống tự lấy `Automation Engine (<hostname>)`) |
 | `SERVER_ID` | *(tự sinh)* | Mã định danh duy nhất của Node; để trống sẽ tự sinh theo máy/DB |
 | `DISCOVERY_ENABLED` | `true` | Bật/tắt quảng bá Node trong mạng LAN (mDNS + UDP discovery) |
 | `DISCOVERY_PORT` | `41235` | Port UDP lắng nghe gói dò tìm thiết bị trong LAN |

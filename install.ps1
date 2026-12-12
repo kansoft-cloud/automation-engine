@@ -28,14 +28,14 @@ if ($Arch -ne "x64") {
     throw "Kiến trúc CPU chưa được hỗ trợ trên Windows: $Arch (chỉ hỗ trợ x64/amd64)."
 }
 
-$AssetName = "ae-node-windows-amd64.exe"
+$AssetName = "aenode-windows-amd64.exe"
 $BaseUrl = if ($Version -eq "latest") {
     "https://github.com/$Repo/releases/latest/download"
 } else {
     "https://github.com/$Repo/releases/download/$Version"
 }
 
-$TmpDir = Join-Path $env:TEMP ("ae-node-install-" + [Guid]::NewGuid().ToString("N"))
+$TmpDir = Join-Path $env:TEMP ("aenode-install-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $TmpDir | Out-Null
 
 try {
@@ -63,7 +63,7 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-    Copy-Item -Force (Join-Path $TmpDir $AssetName) (Join-Path $InstallDir "ae-node.exe")
+    Copy-Item -Force (Join-Path $TmpDir $AssetName) (Join-Path $InstallDir "aenode.exe")
     Copy-Item -Force (Join-Path $TmpDir "env.example") (Join-Path $InstallDir "env.example")
 
     $EnvPath = Join-Path $InstallDir ".env"
@@ -85,7 +85,7 @@ try {
 
     Write-Host ""
     Write-Host "Cài đặt hoàn tất tại: $InstallDir"
-    Write-Host "Mở terminal mới và chạy: ae-node.exe"
+    Write-Host "Mở terminal mới và chạy: aenode.exe"
     Write-Host "Truy cập giao diện tại: http://ae.local:8080"
 }
 finally {

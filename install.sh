@@ -29,7 +29,7 @@ detect_platform() {
 			;;
 	esac
 
-	ASSET_NAME="ae-node-${os}-${arch}"
+	ASSET_NAME="aenode-${os}-${arch}"
 	TARGET_OS="${os}"
 }
 
@@ -90,11 +90,11 @@ main() {
 	verify_checksum "${tmp_dir}" "env.example"
 
 	mkdir -p "${INSTALL_DIR}"
-	mv "${tmp_dir}/${ASSET_NAME}" "${INSTALL_DIR}/ae-node"
-	chmod +x "${INSTALL_DIR}/ae-node"
+	mv "${tmp_dir}/${ASSET_NAME}" "${INSTALL_DIR}/aenode"
+	chmod +x "${INSTALL_DIR}/aenode"
 
 	if [[ "${TARGET_OS}" == "darwin" ]] && command -v xattr >/dev/null 2>&1; then
-		xattr -d com.apple.quarantine "${INSTALL_DIR}/ae-node" >/dev/null 2>&1 || true
+		xattr -d com.apple.quarantine "${INSTALL_DIR}/aenode" >/dev/null 2>&1 || true
 	fi
 
 	cp "${tmp_dir}/env.example" "${INSTALL_DIR}/env.example"
@@ -107,11 +107,11 @@ main() {
 
 	local linked=0
 	if [[ -d "/usr/local/bin" && -w "/usr/local/bin" ]]; then
-		ln -sf "${INSTALL_DIR}/ae-node" "/usr/local/bin/ae-node"
+		ln -sf "${INSTALL_DIR}/aenode" "/usr/local/bin/aenode"
 		linked=1
 	elif command -v sudo >/dev/null 2>&1 && [[ -r /dev/tty ]]; then
-		echo "==> Tạo symlink /usr/local/bin/ae-node (cần quyền sudo)..."
-		if sudo -p "Nhập mật khẩu để tạo /usr/local/bin/ae-node: " ln -sf "${INSTALL_DIR}/ae-node" "/usr/local/bin/ae-node" </dev/tty; then
+		echo "==> Tạo symlink /usr/local/bin/aenode (cần quyền sudo)..."
+		if sudo -p "Nhập mật khẩu để tạo /usr/local/bin/aenode: " ln -sf "${INSTALL_DIR}/aenode" "/usr/local/bin/aenode" </dev/tty; then
 			linked=1
 		fi
 	fi
@@ -128,7 +128,7 @@ main() {
 		if [[ -n "${profile}" ]] && ! grep -qF "export PATH=\"${INSTALL_DIR}:\$PATH\"" "${profile}" 2>/dev/null; then
 			{
 				echo ""
-				echo "# ae-node"
+				echo "# aenode"
 				echo "export PATH=\"${INSTALL_DIR}:\$PATH\""
 			} >> "${profile}"
 			echo "==> Đã thêm ${INSTALL_DIR} vào ${profile}"
@@ -138,11 +138,11 @@ main() {
 	echo ""
 	echo "Cài đặt hoàn tất tại: ${INSTALL_DIR}"
 	if [[ "${linked}" -eq 1 ]]; then
-		echo "Chạy trực tiếp: ae-node"
-		echo "Chạy service:   ae-node start | stop | restart | status | uninstall"
+		echo "Chạy trực tiếp: aenode"
+		echo "Chạy service:   aenode start | stop | restart | status | uninstall"
 	else
-		echo "Chạy trực tiếp: ${INSTALL_DIR}/ae-node (hoặc mở terminal mới rồi gõ: ae-node)"
-		echo "Chạy service:   ${INSTALL_DIR}/ae-node start"
+		echo "Chạy trực tiếp: ${INSTALL_DIR}/aenode (hoặc mở terminal mới rồi gõ: aenode)"
+		echo "Chạy service:   ${INSTALL_DIR}/aenode start"
 	fi
 	echo "Truy cập giao diện tại: http://ae.local:8080"
 }
