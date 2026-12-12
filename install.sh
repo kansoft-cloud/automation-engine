@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="${AE_REPO:-kansoft-cloud/automation-engine}"
+INSTALL_DIR="${AE_INSTALL_DIR:-$HOME/.ae-node}"
+VERSION="${AE_VERSION:-latest}"
+
+detect_platform() {
+	local os arch
+	os="$(uname -s)"
+	arch="$(uname -m)"
+
+	case "${os}" in
+		Darwin) os="darwin" ;;
+		Linux)  os="linux" ;;
+		*)
+			echo "Hệ điều hành không hỗ trợ: ${os}" >&2
+			exit 1
+			;;
+	esac
+
+	case "${arch}" in
+		x86_64|amd64)  arch="amd64" ;;
+		arm64|aarch64) arch="arm64" ;;
+		armv7l|armv6l) arch="arm" ;;
+		*)
+			echo "Kiến trúc CPU không hỗ trợ: ${arch}" >&2
+			exit 1
+			;;
+	esac
+
+	ASSET_NAME="ae-node-${os}-${arch}"
+	TARGET_OS="${os}"
+}
+
+download_url_for() {
+	local file="$1"
+	if [[ "${VERSION}" == "latest" ]]; then
+		echo "https://github.com/${REPO}/releases/latest/download/${file}"
+	else
+		echo "https://github.com/${REPO}/releases/download/${VERSION}/${file}"
+	fi
+}
+
+verify_checksum() {
+	local tmp_dir="$1"
+	local file="$2"
+	local expected actual
+
+	expected="$(awk -v name="${file}" '$2 == name { print $1 }' "${tmp_dir}/checksums.txt")"
+	if [[ -z "${expected}" ]]; then
+		echo "Không tìm thấy checksum cho ${file}" >&2
+		exit 1
+	fi
+
+	if command -v sha256sum >/dev/null 2>&1; then
+		actual="$(sha256sum "${tmp_dir}/${file}" | awk '{ print $1 }')"
+	elif command -v shasum >/dev/null 2>&1; then
+		actual="$(shasum -a 256 "${tmp_dir}/${file}" | awk '{ print $1 }')"
+	else
+		echo "Cảnh báo: không có sha256sum/shasum, bỏ qua kiểm tra checksum."
+		return 0
+	fi
+
+	if [[ "${expected}" != "${actual}" ]]; then
+		echo "Checksum không khớp cho ${file}!" >&2
+		exit 1
+	fi
+}
+
+main() {
+	if ! command -v curl >/dev/null 2>&1; then
+		echo "Thiếu curl. Vui lòng cài curl trước." >&2
+		exit 1
+	fi
+
+	detect_platform
+
+	local tmp_dir
+	tmp_dir="$(mktemp -d)"
+	trap 'rm -rf "${tmp_dir}"' EXIT
+
+	echo "==> Tải ${ASSET_NAME} (${VERSION}) từ ${REPO}..."
+	curl -fsSL "$(download_url_for "${ASSET_NAME}")" -o "${tmp_dir}/${ASSET_NAME}"
+	curl -fsSL "$(download_url_for ".env.example")" -o "${tmp_dir}/.env.example"
+	curl -fsSL "$(download_url_for "checksums.txt")" -o "${tmp_dir}/checksums.txt"
+
+	verify_checksum "${tmp_dir}" "${ASSET_NAME}"
+	verify_checksum "${tmp_dir}" ".env.example"
+
+	mkdir -p "${INSTALL_DIR}"
+	mv "${tmp_dir}/${ASSET_NAME}" "${INSTALL_DIR}/ae-node"
+	chmod +x "${INSTALL_DIR}/ae-node"
+
+	if [[ "${TARGET_OS}" == "darwin" ]] && command -v xattr >/dev/null 2>&1; then
+		xattr -d com.apple.quarantine "${INSTALL_DIR}/ae-node" >/dev/null 2>&1 || true
+	fi
+
+	cp "${tmp_dir}/.env.example" "${INSTALL_DIR}/.env.example"
+	if [[ ! -f "${INSTALL_DIR}/.env" ]]; then
+		cp "${INSTALL_DIR}/.env.example" "${INSTALL_DIR}/.env"
+		echo "==> Đã tạo ${INSTALL_DIR}/.env từ .env.example"
+	else
+		echo "==> Giữ nguyên ${INSTALL_DIR}/.env hiện có"
+	fi
+
+	local linked=0
+	if [[ -d "/usr/local/bin" && -w "/usr/local/bin" ]]; then
+		ln -sf "${INSTALL_DIR}/ae-node" "/usr/local/bin/ae-node"
+		linked=1
+	fi
+
+	echo ""
+	echo "Cài đặt hoàn tất tại: ${INSTALL_DIR}"
+	if [[ "${linked}" -eq 1 ]]; then
+		echo "Chạy ngay bằng lệnh: ae-node"
+	else
+		echo "Chạy ngay bằng lệnh: ${INSTALL_DIR}/ae-node"
+		echo "Hoặc thêm vào PATH:  export PATH=\"${INSTALL_DIR}:\$PATH\""
+	fi
+	echo "Truy cập giao diện tại: http://ae.local:8080"
+}
+
+main "$@"
