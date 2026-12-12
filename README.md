@@ -25,6 +25,12 @@ ae-node
 irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex
 ```
 
+### Windows (CMD)
+
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex"
+```
+
 - Thư mục cài đặt mặc định: `.\automation-engine` (ngay tại thư mục đang đứng mở PowerShell)
 - Chạy node:
 
