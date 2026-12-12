@@ -77,8 +77,9 @@ main() {
 	detect_platform
 
 	local tmp_dir
-	tmp_dir="$(mktemp -d)"
-	trap 'rm -rf "${tmp_dir}"' EXIT
+	TMP_DIR="$(mktemp -d)"
+	tmp_dir="${TMP_DIR}"
+	trap '[[ -n "${TMP_DIR:-}" ]] && rm -rf "${TMP_DIR}"' EXIT
 
 	echo "==> Tải ${ASSET_NAME} (${VERSION}) từ ${REPO}..."
 	curl -fL --progress-bar "$(download_url_for "${ASSET_NAME}")" -o "${tmp_dir}/${ASSET_NAME}"
