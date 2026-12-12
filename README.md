@@ -2,71 +2,106 @@
 
 Bộ cài đặt chính thức cho **Automation Engine Node** (macOS, Linux, Windows).
 
-## Cài đặt nhanh
+## Hướng dẫn nhanh
 
-### macOS / Linux
+**1. Cài đặt** (tạo `./automation-engine` tại thư mục hiện tại, tự cấu hình `PATH`/symlink):
+
+macOS / Linux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.sh | bash
 ```
 
-- Thư mục cài đặt mặc định: `./automation-engine` (ngay tại thư mục đang đứng chạy lệnh)
-- Bộ cài tự tạo symlink `/usr/local/bin/ae-node` (hoặc thêm vào `PATH`) để gọi trực tiếp `ae-node` từ bất kỳ đâu:
-
-```bash
-ae-node          # chạy trực tiếp trên terminal
-ae-node start    # chạy ngầm dạng service (tự chạy lại khi mở máy)
-ae-node stop     # dừng service
-ae-node status   # xem trạng thái service
-```
-
-### Windows (PowerShell)
+Windows (PowerShell):
 
 ```powershell
 irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex
 ```
 
-### Windows (CMD)
+Windows (CMD):
 
 ```bat
 powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex"
 ```
 
-- Thư mục cài đặt mặc định: `.\automation-engine` (ngay tại thư mục đang đứng mở PowerShell/CMD)
-- Bộ cài tự thêm vào User `PATH`. Mở cửa sổ PowerShell/CMD mới và chạy:
+*(Windows: mở terminal mới sau khi cài xong.)*
 
-```powershell
-ae-node          # chạy trực tiếp trên terminal
-ae-node start    # chạy ngầm dạng service (tự chạy lại khi mở máy)
-ae-node stop     # dừng service
-ae-node status   # xem trạng thái service
+**2. Cấu hình `.env` (tùy chọn):** Đã tạo sẵn `./automation-engine/.env` từ `env.example`. Sửa `PORT=80` nếu muốn truy cập `http://ae.local` không cần `:8080`.
+
+**3. Khởi chạy:**
+
+Chạy nền dạng service (tự chạy lại khi mở máy):
+
+```bash
+ae-node start
 ```
 
-## Truy cập & Cấu hình
+Hoặc chạy trực tiếp trên terminal:
 
-- Sau khi khởi chạy, mở trình duyệt tại: **http://ae.local:8080** (hoặc `http://<IP-máy>:8080`).
-- File cấu hình `.env` và dữ liệu `data/` nằm ngay trong thư mục `automation-engine/` vừa cài.
-- Bộ cài giữ nguyên file mẫu `env.example` (và tự tạo `.env` nếu chưa có). Nếu muốn tự tạo lại `.env` từ file mẫu:
-  - macOS / Linux: `cp ./automation-engine/env.example ./automation-engine/.env`
-  - Windows (PowerShell): `Copy-Item .\automation-engine\env.example .\automation-engine\.env`
-  - Windows (CMD): `copy .\automation-engine\env.example .\automation-engine\.env`
-- Để gỡ service, symlink và `PATH`: chạy `ae-node uninstall` (dữ liệu `data/` vẫn được giữ lại).
-- Để link/PATH lại sau khi gỡ: chạy `./automation-engine/ae-node install` (hoặc `.\automation-engine\ae-node.exe install` trên Windows).
-- Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` rồi khởi động lại node (`ae-node restart`).
+```bash
+ae-node
+```
 
-## Cập nhật phiên bản mới
+**4. Truy cập:** **http://ae.local:8080** (`http://ae.local` nếu `PORT=80`).
 
-Chạy lại đúng lệnh cài đặt ở trên. Bộ cài sẽ cập nhật binary mới, kiểm tra SHA256 và **giữ nguyên file `.env` cùng thư mục `data/`** hiện có.
+---
+
+## Chi tiết lệnh CLI (`ae-node`)
+
+| Lệnh | Mô tả |
+| :--- | :--- |
+| `ae-node` | Chạy trực tiếp trên terminal (foreground) |
+| `ae-node start` | Khởi chạy dạng service nền và tự động chạy khi khởi động máy |
+| `ae-node stop` | Dừng service và tắt tự khởi động |
+| `ae-node restart` | Khởi động lại service (dùng sau khi sửa `.env`) |
+| `ae-node status` | Kiểm tra trạng thái service hiện tại |
+| `ae-node install` | Tạo lại symlink `/usr/local/bin/ae-node` (macOS/Linux) hoặc User `PATH` (Windows) |
+| `ae-node uninstall` | Dừng service, gỡ symlink/`PATH` và xóa cấu hình service (giữ nguyên `data/`) |
+| `ae-node --help` | Hiển thị danh sách lệnh |
+
+> Nếu đã chạy `ae-node uninstall`, chạy lại `./automation-engine/ae-node install` (macOS/Linux) hoặc `.\automation-engine\ae-node.exe install` (Windows) để khôi phục lệnh `ae-node`.
+
+## Giải thích biến cấu hình (`.env`)
+
+File `.env` và thư mục dữ liệu `data/` nằm ngay trong thư mục `automation-engine/`. Sau khi sửa `.env`, chạy `ae-node restart` để áp dụng.
+
+| Biến | Mặc định | Ý nghĩa |
+| :--- | :--- | :--- |
+| `PORT` | `8080` | Port HTTP của Node. Đặt `80` để truy cập `http://ae.local` không cần `:8080` |
+| `DATA_DIR` | `data` | Thư mục lưu DB (`node.db`), `logs/`, `pki/`. Đường dẫn tương đối tính theo vị trí binary |
+| `JWT_SECRET` | *(chuỗi mẫu)* | Khóa ký JWT xác thực phiên đăng nhập; nên đổi thành chuỗi ngẫu nhiên bảo mật |
+| `ADMIN_DEFAULT_PASSWORD` | `admin123` | Mật khẩu tài khoản admin khởi tạo lần đầu khi chưa có DB |
+| `LOG_RETENTION_DAYS` | `30` | Số ngày lưu giữ file log trước khi tự dọn |
+| `NODE_NAME` | *(theo hostname)* | Tên hiển thị của Node trong LAN và giao diện |
+| `SERVER_ID` | *(tự sinh)* | Mã định danh duy nhất của Node; để trống sẽ tự sinh theo máy/DB |
+| `DISCOVERY_ENABLED` | `true` | Bật/tắt quảng bá Node trong mạng LAN (mDNS + UDP discovery) |
+| `DISCOVERY_PORT` | `41235` | Port UDP lắng nghe gói dò tìm thiết bị trong LAN |
+| `MDNS_HOST` | `ae` | Tên miền `.local` (`ae` -> `ae.local`). Đặt `auto` hoặc để trống nếu chạy nhiều Node cùng LAN |
+| `MDNS_IFACES` | *(tự động)* | Danh sách card mạng cho mDNS (vd `en0` hoặc `eth0,wlan0`). Để trống tự lọc bỏ card ảo |
+| `MQTT_ENABLED` | `true` | Bật/tắt MQTT broker nhúng cho controller kết nối |
+| `MQTT_PORT` | `1883` | Port TCP của MQTT broker |
+| `MQTT_TLS_PORT` | `8883` | Port TLS/mTLS của MQTT broker |
+| `MQTT_ADMIN_USERNAME` | `admin` | Tên đăng nhập quản trị MQTT nội bộ |
+| `MQTT_ADMIN_PASSWORD` | `admin123` | Mật khẩu quản trị MQTT nội bộ |
+| `MQTT_BROKER_URL` | *(tự động)* | URL MQTT quảng bá cho controller (vd `tcp://192.168.1.100:1883`); để trống tự lấy IP LAN |
+| `CLOUD_URL` | `https://ae.kansoft.cloud` | Địa chỉ Cloud Platform; đặt `CLOUD_URL=` (rỗng) để tắt kết nối Cloud |
+| `CLOUD_NODE_TOKEN` | *(trống)* | Token ghép nối Node với Cloud Platform |
+
+## Cập nhật & Cài phiên bản cụ thể
+
+### Cập nhật bản mới nhất
+
+Chạy lại lệnh cài đặt ở **Bước 1**. Bộ cài sẽ tải binary mới, kiểm tra SHA256 và **giữ nguyên `.env` cùng thư mục `data/`**.
 
 ### Cài phiên bản cụ thể
 
-- macOS / Linux:
+- **macOS / Linux:**
 
 ```bash
 AE_VERSION=v1.0.0 curl -fsSL https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.sh | AE_VERSION=v1.0.0 bash
 ```
 
-- Windows (PowerShell):
+- **Windows (PowerShell):**
 
 ```powershell
 $env:AE_VERSION="v1.0.0"; irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex
