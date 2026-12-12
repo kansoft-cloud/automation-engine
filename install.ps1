@@ -37,7 +37,7 @@ New-Item -ItemType Directory -Path $TmpDir | Out-Null
 try {
     Write-Host "==> Tải $AssetName ($Version) từ $Repo..."
     Download-File "$BaseUrl/$AssetName" (Join-Path $TmpDir $AssetName)
-    Download-File "$BaseUrl/.env.example" (Join-Path $TmpDir ".env.example")
+    Download-File "$BaseUrl/env.example" (Join-Path $TmpDir "env.example")
     Download-File "$BaseUrl/checksums.txt" (Join-Path $TmpDir "checksums.txt")
 
     $Checksums = @{}
@@ -47,7 +47,7 @@ try {
         }
     }
 
-    foreach ($File in @($AssetName, ".env.example")) {
+    foreach ($File in @($AssetName, "env.example")) {
         $Expected = $Checksums[$File]
         if (-not $Expected) {
             throw "Không tìm thấy checksum cho $File"
@@ -60,7 +60,7 @@ try {
 
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     Copy-Item -Force (Join-Path $TmpDir $AssetName) (Join-Path $InstallDir "ae-node.exe")
-    Copy-Item -Force (Join-Path $TmpDir ".env.example") (Join-Path $InstallDir ".env.example")
+    Copy-Item -Force (Join-Path $TmpDir "env.example") (Join-Path $InstallDir ".env.example")
 
     $EnvPath = Join-Path $InstallDir ".env"
     if (-not (Test-Path $EnvPath)) {

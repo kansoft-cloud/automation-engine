@@ -82,11 +82,11 @@ main() {
 
 	echo "==> Tải ${ASSET_NAME} (${VERSION}) từ ${REPO}..."
 	curl -fsSL "$(download_url_for "${ASSET_NAME}")" -o "${tmp_dir}/${ASSET_NAME}"
-	curl -fsSL "$(download_url_for ".env.example")" -o "${tmp_dir}/.env.example"
+	curl -fsSL "$(download_url_for "env.example")" -o "${tmp_dir}/env.example"
 	curl -fsSL "$(download_url_for "checksums.txt")" -o "${tmp_dir}/checksums.txt"
 
 	verify_checksum "${tmp_dir}" "${ASSET_NAME}"
-	verify_checksum "${tmp_dir}" ".env.example"
+	verify_checksum "${tmp_dir}" "env.example"
 
 	mkdir -p "${INSTALL_DIR}"
 	mv "${tmp_dir}/${ASSET_NAME}" "${INSTALL_DIR}/ae-node"
@@ -96,7 +96,7 @@ main() {
 		xattr -d com.apple.quarantine "${INSTALL_DIR}/ae-node" >/dev/null 2>&1 || true
 	fi
 
-	cp "${tmp_dir}/.env.example" "${INSTALL_DIR}/.env.example"
+	cp "${tmp_dir}/env.example" "${INSTALL_DIR}/.env.example"
 	if [[ ! -f "${INSTALL_DIR}/.env" ]]; then
 		cp "${INSTALL_DIR}/.env.example" "${INSTALL_DIR}/.env"
 		echo "==> Đã tạo ${INSTALL_DIR}/.env từ .env.example"
