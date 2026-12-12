@@ -10,11 +10,11 @@ Bộ cài đặt chính thức cho **Automation Engine Node** (macOS, Linux, Win
 curl -fsSL https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.sh | bash
 ```
 
-- Thư mục cài đặt mặc định: `~/.ae-node`
+- Thư mục cài đặt mặc định: `./automation-engine` (ngay tại thư mục đang đứng chạy lệnh)
 - Chạy node:
 
 ```bash
-~/.ae-node/ae-node
+./automation-engine/ae-node
 # hoặc nếu đã symlink vào /usr/local/bin:
 ae-node
 ```
@@ -25,17 +25,19 @@ ae-node
 irm https://raw.githubusercontent.com/kansoft-cloud/automation-engine/main/install.ps1 | iex
 ```
 
-- Thư mục cài đặt mặc định: `%LOCALAPPDATA%\ae-node`
-- Mở cửa sổ PowerShell/Terminal mới và chạy:
+- Thư mục cài đặt mặc định: `.\automation-engine` (ngay tại thư mục đang đứng mở PowerShell)
+- Chạy node:
 
 ```powershell
+.\automation-engine\ae-node.exe
+# hoặc mở cửa sổ PowerShell/Terminal mới và chạy:
 ae-node.exe
 ```
 
 ## Truy cập & Cấu hình
 
 - Sau khi khởi chạy, mở trình duyệt tại: **http://ae.local:8080** (hoặc `http://<IP-máy>:8080`).
-- File cấu hình `.env` và dữ liệu `data/` nằm ngay trong thư mục cài đặt (`~/.ae-node/` hoặc `%LOCALAPPDATA%\ae-node\`).
+- File cấu hình `.env` và dữ liệu `data/` nằm ngay trong thư mục `automation-engine/` vừa cài.
 - Để đổi port (vd `PORT=80`), tên node, hoặc kết nối Cloud, sửa file `.env` theo mẫu `.env.example` rồi khởi động lại node.
 
 ## Cập nhật phiên bản mới

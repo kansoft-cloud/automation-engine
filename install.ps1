@@ -1,7 +1,7 @@
 $ErrorActionPreference = "Stop"
 
 $Repo = if ($env:AE_REPO) { $env:AE_REPO } else { "kansoft-cloud/automation-engine" }
-$InstallDir = if ($env:AE_INSTALL_DIR) { $env:AE_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "ae-node" }
+$InstallDir = if ($env:AE_INSTALL_DIR) { $env:AE_INSTALL_DIR } else { Join-Path (Get-Location) "automation-engine" }
 $Version = if ($env:AE_VERSION) { $env:AE_VERSION } else { "latest" }
 
 $Arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString().ToLower()

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 REPO="${AE_REPO:-kansoft-cloud/automation-engine}"
-INSTALL_DIR="${AE_INSTALL_DIR:-$HOME/.ae-node}"
+INSTALL_DIR="${AE_INSTALL_DIR:-$(pwd)/automation-engine}"
 VERSION="${AE_VERSION:-latest}"
 
 detect_platform() {
