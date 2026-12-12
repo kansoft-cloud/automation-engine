@@ -1,4 +1,19 @@
 $ErrorActionPreference = "Stop"
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+} catch {}
+
+function Download-File {
+    param([string]$Uri, [string]$OutFile)
+    if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+        & curl.exe -fsSL --retry 2 $Uri -o $OutFile
+        if ($LASTEXITCODE -ne 0) {
+            throw "Tải thất bại ($LASTEXITCODE): $Uri"
+        }
+    } else {
+        Invoke-WebRequest -UseBasicParsing -Uri $Uri -OutFile $OutFile
+    }
+}
 
 $Repo = if ($env:AE_REPO) { $env:AE_REPO } else { "kansoft-cloud/automation-engine" }
 $InstallDir = if ($env:AE_INSTALL_DIR) { $env:AE_INSTALL_DIR } else { Join-Path (Get-Location) "automation-engine" }
@@ -21,9 +36,9 @@ New-Item -ItemType Directory -Path $TmpDir | Out-Null
 
 try {
     Write-Host "==> Tải $AssetName ($Version) từ $Repo..."
-    Invoke-WebRequest -Uri "$BaseUrl/$AssetName" -OutFile (Join-Path $TmpDir $AssetName)
-    Invoke-WebRequest -Uri "$BaseUrl/.env.example" -OutFile (Join-Path $TmpDir ".env.example")
-    Invoke-WebRequest -Uri "$BaseUrl/checksums.txt" -OutFile (Join-Path $TmpDir "checksums.txt")
+    Download-File "$BaseUrl/$AssetName" (Join-Path $TmpDir $AssetName)
+    Download-File "$BaseUrl/.env.example" (Join-Path $TmpDir ".env.example")
+    Download-File "$BaseUrl/checksums.txt" (Join-Path $TmpDir "checksums.txt")
 
     $Checksums = @{}
     foreach ($Line in Get-Content (Join-Path $TmpDir "checksums.txt")) {
